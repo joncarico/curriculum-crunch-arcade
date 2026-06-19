@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CURRICULUM CRUNCH: Math Arcade</title>
+    <style>
+        :root {
+            --bg-color: #050014;
+            --panel-color: #0d0221;
+            --border-color: #ff007f;
+            --text-primary: #ffffff;
+            --text-accent: #00ffff;
+            --text-warn: #ff0055;
+            --neon-purple: #9b5de5;
+            --neon-amber: #f15bb5;
+            --font-stack: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-stack);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+            padding: 10px;
+            background-image: linear-gradient(rgba(18, 0, 36, 0.6) 50%, rgba(0, 0, 0, 0.8) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+        }
+
+        #arcade-cabinet {
+            width: 100%;
+            max-width: 500px;
+            height: 780px;
+            background: var(--panel-color);
+            border: 4px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 0, 127, 0.4), inset 0 0 20px rgba(0, 255, 255, 0.2);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px dashed var(--neon-purple);
+            padding-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        h1.marquee {
+            font-size: 1.8rem;
+            color: var(--text-accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 3px 3px 0px var(--border-color);
+            margin-bottom: 10px;
+        }
+
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            background: #000;
+            padding: 10px;
+            border: 2px solid var(--neon-purple);
+            border-radius: 4px;
+        }
+
+        .hud-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hud-label {
+            font-size: 0.7rem;
+            color: var(--neon-amber);
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .hud-val {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-accent);
+        }
+
+        #screen-manager {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .screen-view {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .screen-view.active {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+
+        .abort-container {
+            width: 100%;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .target-wrapper {
+            text-align: center;
+            margin-bottom: 15px;
+            background: #02000a;
+            padding: 15px;
+            border: 2px solid var(--text-accent);
+            border-radius: 8px;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+        }
+
+        .target-label {
+            font-size: 0.8rem;
+            color: var(--neon-amber);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .target-word {
+            font-size: 2.2rem;
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px var(--text-accent);
+        }
+
+        .game-form {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .options-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: auto;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .option-label {
+            background: #000;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            width: 100%;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option-label:hover,
+        .option-label:focus-within {
+            border-color: var(--text-accent);
+            background: #120024;
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
+        }
+
+        .option-label input[type="radio"] {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--text-accent);
+            border-radius: 50%;
+            outline: none;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .option-label input[type="radio"]:checked::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 8px;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 50%;
+        }
+
+        .option-label input[type="radio"]:focus-visible {
+            outline: 2px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        .btn {
+            background: var(--text-accent);
+            color: #000;
+            font-family: var(--font-stack);
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background 0.2s;
+            width: 100%;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn:hover,
+        .btn:focus-visible {
+            background: #ffffff;
+            outline: 3px solid var(--border-color);
+        }
+
+        .btn-abort {
+            background: #1a000a;
+            border: 2px solid var(--text-warn);
+            color: var(--text-warn);
+            padding: 10px 16px;
+            font-size: 0.95rem;
+        }
+
+        .btn-abort:hover,
+        .btn-abort:focus-visible {
+            background: var(--text-warn);
+            color: #000;
+            outline: none;
+        }
+
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 10;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .feedback-overlay.flash-correct {
+            display: flex;
+            background: rgba(0, 20, 20, 0.95);
+            border: 4px solid var(--text-accent);
+        }
+
+        .feedback-overlay.flash-incorrect {
+            display: flex;
+            background: rgba(40, 0, 20, 0.95);
+            border: 4px solid var(--text-warn);
+        }
+
+        .feedback-title {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .flash-correct .feedback-title {
+            color: var(--text-accent);
+            text-shadow: 0 0 10px var(--text-accent);
+        }
+
+        .flash-incorrect .feedback-title {
+            color: var(--text-warn);
+            text-shadow: 0 0 10px var(--text-warn);
+        }
+
+        .feedback-desc {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            max-width: 400px;
+        }
+
+        .board-title {
+            color: var(--text-accent);
+            text-align: center;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            text-shadow: 2px 2px 0px var(--border-color);
+        }
+
+        .leaderboard-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .btn-nav {
+            background: #000;
+            border: 2px solid var(--border-color);
+            color: var(--border-color);
+            font-family: var(--font-stack);
+            font-size: 0.9rem;
+            font-weight: bold;
+            padding: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            border-radius: 4px;
+            flex: 1;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: var(--border-color);
+            color: #000;
+        }
+
+        .btn-nav:disabled {
+            border-color: #331122;
+            color: #552233;
+            cursor: not-allowed;
+        }
+
+        .leaderboard-table-container {
+            width: 100%;
+            margin-bottom: auto;
+            overflow-y: auto;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #000;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            border: 1px solid #441133;
+            padding: 8px;
+            font-size: 0.95rem;
+            text-align: left;
+        }
+
+        .leaderboard-table th {
+            color: var(--neon-amber);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .leaderboard-table tr:nth-child(even) {
+            background: #0a0214;
+        }
+
+        .arcade-input-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            background: #02000a;
+            padding: 20px;
+            border: 2px dashed var(--text-accent);
+            border-radius: 6px;
+            margin-bottom: auto;
+        }
+
+        .initials-input {
+            background: #000;
+            border: 2px solid var(--border-color);
+            color: var(--text-accent);
+            font-family: var(--font-stack);
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            text-align: center;
+            width: 120px;
+            letter-spacing: 6px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .initials-input:focus {
+            outline: none;
+            border-color: var(--text-accent);
+            box-shadow: 0 0 10px var(--text-accent);
+        }
+
+        .level-select-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: auto;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .btn-lvl {
+            background: #02000a;
+            border: 2px solid var(--border-color);
+            color: var(--border-color);
+            font-family: var(--font-stack);
+            padding: 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-radius: 4px;
+            width: 100%;
+            flex-shrink: 0;
+            text-align: left;
+            padding-left: 15px;
+            transition: all 0.2s ease;
+            white-space: normal;
+            line-height: 1.3;
+        }
+
+        .btn-lvl:hover:not(:disabled),
+        .btn-lvl:focus-visible:not(:disabled) {
+            background: var(--border-color);
+            color: #000;
+            outline: none;
+            box-shadow: 0 0 10px var(--border-color);
+        }
+
+        .btn-lvl:disabled {
+            background: #10000a;
+            border-color: #331122;
+            color: #552233;
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="arcade-cabinet">
+        <div id="aria-announcer" class="sr-only" aria-live="assertive"></div>
+
+        <header>
+            <h1 class="marquee">Curriculum Crunch</h1>
+            <div class="hud">
+                <div class="hud-card">
+                    <span class="hud-label">Math Level</span>
+                    <span id="hud-level" class="hud-val">1</span>
+                </div>
+                <div class="hud-card">
+                    <span class="hud-label">Target Progress</span>
+                    <span id="hud-progress" class="hud-val">0 / 10</span>
+                </div>
+                <div class="hud-card">
+                    <span class="hud-label">Round Time</span>
+                    <span id="hud-round-time" class="hud-val">0.0s</span>
+                </div>
+                <div class="hud-card">
+                    <span class="hud-label">Total Time</span>
+                    <span id="hud-stack-time" class="hud-val">0.0s</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="feedback-panel" class="feedback-overlay" role="alert" aria-hidden="true">
+            <h2 id="feedback-msg-title" class="feedback-title"></h2>
+            <p id="feedback-msg-desc" class="feedback-desc"></p>
+        </div>
+
+        <main id="screen-manager">
+
+            <section id="view-level-select" class="screen-view active">
+                <h2 class="board-title">Select Grade Complexity</h2>
+                <div id="level-buttons-container" class="level-select-list" role="group" aria-label="Math Levels">
+                </div>
+                <button class="btn" style="margin-top: 15px;" onclick="showGlobalLeaderboards()">View High
+                    Scores</button>
+            </section>
+
+            <section id="view-arena" class="screen-view">
+                <div class="abort-container">
+                    <button type="button" class="btn btn-abort" onclick="abandonShip()">Eject Simulator!</button>
+                </div>
+
+                <div class="target-wrapper">
+                    <div id="target-instruction-label" class="target-label">Solve for X</div>
+                    <h2 id="current-target-word" class="target-word">---</h2>
+                </div>
+
+                <form id="arena-form" class="game-form" onsubmit="evaluateSubmission(event)">
+                    <fieldset style="border:none; display:flex; flex-direction:column; flex-grow:1;">
+                        <legend class="sr-only">Select the correct matching solution choice below</legend>
+                        <div id="options-box" class="options-list-container"></div>
+                    </fieldset>
+                    <button type="submit" class="btn">Compute Vector!</button>
+                </form>
+            </section>
+
+            <section id="view-registry" class="screen-view">
+                <h2 class="board-title" style="color: var(--text-accent);">Matrix Cleared!</h2>
+                <div class="arcade-input-container">
+                    <p style="text-align: center; line-height: 1.4;">Simulation fully mapped!<br>Enter your Initials for
+                        the Leaderboard:</p>
+                    <input type="text" id="player-initials" class="initials-input" maxlength="3" placeholder="AAA"
+                        aria-label="Three character initials">
+                    <button class="btn" style="margin-top: 15px;" onclick="commitRegistryScore()">Log Initials</button>
+                </div>
+            </section>
+
+            <section id="view-leaderboard" class="screen-view">
+                <h2 id="leaderboard-view-title" class="board-title">Leaderboard</h2>
+
+                <div class="leaderboard-controls">
+                    <button id="btn-prev-leaderboard" class="btn-nav" onclick="navigateLeaderboard(-1)">◀ Prev
+                        Level</button>
+                    <button id="btn-next-leaderboard" class="btn-nav" onclick="navigateLeaderboard(1)">Next Level
+                        ▶</button>
+                </div>
+
+                <div class="leaderboard-table-container">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Rank</th>
+                                <th scope="col">Initials</th>
+                                <th scope="col">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-rows"></tbody>
+                    </table>
+                </div>
+                <button class="btn" style="margin-top: 15px;" onclick="exitToMainMenu()">Main Menu</button>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const LEVEL_INVITATIONS = {
+            1: "Level 1: Basic Addition (K-1)",
+            2: "Level 2: Basic Subtraction (K-1)",
+            3: "Level 3: Double Digit Sums (G2-3)",
+            4: "Level 4: Basic Multiplication (G3-4)",
+            5: "Level 5: Basic Division (G3-4)",
+            6: "Level 6: Combined Arithmetic (G4-5)",
+            7: "Level 7: Simple Fractions (G5-6)",
+            8: "Level 8: Decimal Conversions (G5-6)",
+            9: "Level 9: Percentages (G6-7)",
+            10: "Level 10: Linear Algebra Step 1 (G7-8)",
+            11: "Level 11: Variable Equations (G8)",
+            12: "Level 12: Advanced Rational Logic (G8+)"
+        };
+
+        const SYSTEM_DEFAULT_BENCHMARKS = [
+            { initials: "CYB", time: 15.2 }, { initials: "NEO", time: 18.4 },
+            { initials: "SYN", time: 22.0 }, { initials: "CTR", time: 25.8 },
+            { initials: "RUN", time: 30.3 }, { initials: "WAV", time: 35.5 },
+            { initials: "TLR", time: 41.1 }, { initials: "SYS", time: 48.4 },
+            { initials: "BOT", time: 58.2 }, { initials: "CPU", time: 70.5 }
+        ];
+
+        let currentLevel = 1;
+        let itemsRemainingInRound = 10;
+        let completedLevelCount = 0;
+        let activeMathProblem = null;
+
+        let roundTimerInterval = null;
+        let levelTimerInterval = null;
+        let roundTimeElapsed = 0.0;
+        let levelTimeElapsed = 0.0;
+
+        let viewedLeaderboardLevel = 1;
+
+        function getHighestUnlockedLevel() {
+            return parseInt(localStorage.getItem('math_arcade_unlocked_level')) || 1;
+        }
+
+        function setHighestUnlockedLevel(lvl) {
+            localStorage.setItem('math_arcade_unlocked_level', lvl);
+        }
+
+        function buildLevelSelectionInterface() {
+            const container = document.getElementById('level-buttons-container');
+            container.innerHTML = '';
+            const unlockedLevel = getHighestUnlockedLevel();
+
+            for (let i = 1; i <= 12; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'btn-lvl';
+                const invitationText = LEVEL_INVITATIONS[i] || "";
+                btn.innerHTML = `<strong>LEVEL ${i}</strong><br><small>${invitationText}</small>`;
+                btn.style.textAlign = 'center';
+
+                if (i <= unlockedLevel) {
+                    btn.onclick = () => initiateLevel(i);
+                } else {
+                    btn.disabled = true;
+                }
+                container.appendChild(btn);
+            }
+        }
+
+        function seedLeaderboardsIfEmpty() {
+            for (let l = 1; l <= 12; l++) {
+                if (!localStorage.getItem(`math_arcade_lvl_${l}`)) {
+                    localStorage.setItem(`math_arcade_lvl_${l}`, JSON.stringify(SYSTEM_DEFAULT_BENCHMARKS));
+                }
+            }
+        }
+
+        function switchView(viewId) {
+            document.querySelectorAll('.screen-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        function announceToScreenReader(message) {
+            const announcer = document.getElementById('aria-announcer');
+            announcer.textContent = message;
+        }
+
+        function shuffleFisherYates(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function generateProceduralProblem(level) {
+            let expression = "";
+            let answer = 0;
+            let label = "Solve Equation";
+            let wrongOptions = new Set();
+
+            const randRange = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+            switch (level) {
+                case 1: // Basic Addition
+                    label = "Find the Sum";
+                    let a1 = randRange(1, 9);
+                    let b1 = randRange(1, 9);
+                    expression = `${a1} + ${b1}`;
+                    answer = a1 + b1;
+                    break;
+                case 2: // Basic Subtraction
+                    label = "Find the Difference";
+                    let a2 = randRange(5, 15);
+                    let b2 = randRange(1, a2);
+                    expression = `${a2} - ${b2}`;
+                    answer = a2 - b2;
+                    break;
+                case 3: // Double Digit Sums
+                    label = "Find the Value";
+                    let a3 = randRange(10, 50);
+                    let b3 = randRange(10, 49);
+                    expression = `${a3} + ${b3}`;
+                    answer = a3 + b3;
+                    break;
+                case 4: // Multiplication
+                    label = "Find the Product";
+                    let a4 = randRange(2, 9);
+                    let b4 = randRange(2, 9);
+                    expression = `${a4} × ${b4}`;
+                    answer = a4 * b4;
+                    break;
+                case 5: // Division
+                    label = "Find the Quotient";
+                    let b5 = randRange(2, 9);
+                    answer = randRange(2, 9);
+                    let a5 = b5 * answer;
+                    expression = `${a5} ÷ ${b5}`;
+                    break;
+                case 6: // Combined Arithmetic
+                    label = "Follow Operations Sequence";
+                    let a6 = randRange(2, 5);
+                    let b6 = randRange(2, 5);
+                    let c6 = randRange(1, 9);
+                    expression = `(${a6} × ${b6}) + ${c6}`;
+                    answer = (a6 * b6) + c6;
+                    break;
+                case 7: // Simple Fractions (Rendered cleanly as text labels)
+                    label = "Simplify to Integer";
+                    let b7 = randRange(2, 4);
+                    answer = randRange(2, 4);
+                    let a7 = b7 * answer;
+                    expression = `${a7}/${b7}`;
+                    break;
+                case 8: // Decimal Conversions
+                    label = "Convert Fractional Division to Decimal";
+                    let opts8 = [{ e: "1/2", a: 0.5 }, { e: "1/4", a: 0.25 }, { e: "3/4", a: 0.75 }, { e: "1/5", a: 0.2 }, { e: "2/5", a: 0.4 }];
+                    let chosen8 = opts8[randRange(0, opts8.length - 1)];
+                    expression = chosen8.e;
+                    answer = chosen8.a;
+                    break;
+                case 9: // Percentages
+                    label = "Calculate Base Int Value";
+                    let percentages = [10, 25, 50, 75];
+                    let p9 = percentages[randRange(0, percentages.length - 1)];
+                    let base9 = p9 === 25 || p9 === 75 ? 40 : 60;
+                    expression = `${p9}% of ${base9}`;
+                    answer = (p9 / 100) * base9;
+                    break;
+                case 10: // Linear Algebra Step 1
+                    label = "Solve for Variable X";
+                    let b10 = randRange(2, 12);
+                    answer = randRange(2, 12);
+                    let a10 = b10 + answer;
+                    expression = `x + ${b10} = ${a10}`;
+                    break;
+                case 11: // Variable Equations
+                    label = "Isolate and Solve Variable X";
+                    let coeff11 = randRange(2, 5);
+                    answer = randRange(2, 6);
+                    let constant11 = randRange(1, 10);
+                    let final11 = (coeff11 * answer) + constant11;
+                    expression = `${coeff11}x + ${constant11} = ${final11}`;
+                    break;
+                case 12: // Advanced Rational Logic
+                    label = "Isolate and Extract Variable X Value";
+                    let answer12 = randRange(2, 5);
+                    let denominator12 = randRange(2, 4);
+                    let sum12 = answer12 + randRange(1, 3);
+                    let numeratorConst = denominator12 * sum12;
+                    expression = `(${numeratorConst} / x) - 1 = ${sum12 - 1}`;
+                    answer = numeratorConst / sum12;
+                    break;
+            }
+
+            while (wrongOptions.size < 3) {
+                let offset = randRange(-5, 5);
+                let wrongVal = answer + offset;
+                if (level === 8) {
+                    wrongVal = parseFloat((answer + (offset * 0.1)).toFixed(2));
+                }
+                if (wrongVal !== answer && wrongVal >= 0) {
+                    wrongOptions.add(wrongVal);
+                }
+            }
+
+            return { expression, answer, label, alternatives: Array.from(wrongOptions) };
+        }
+
+        function startRoundTimer() {
+            clearInterval(roundTimerInterval);
+            roundTimerInterval = setInterval(() => {
+                roundTimeElapsed += 0.1;
+                document.getElementById('hud-round-time').textContent = roundTimeElapsed.toFixed(1) + 's';
+            }, 100);
+        }
+
+        function stopRoundTimer() {
+            clearInterval(roundTimerInterval);
+        }
+
+        function startLevelTimer() {
+            clearInterval(levelTimerInterval);
+            levelTimerInterval = setInterval(() => {
+                levelTimeElapsed += 0.1;
+                document.getElementById('hud-stack-time').textContent = levelTimeElapsed.toFixed(1) + 's';
+            }, 100);
+        }
+
+        function stopLevelTimer() {
+            clearInterval(levelTimerInterval);
+        }
+
+        function initiateLevel(levelNum) {
+            currentLevel = levelNum;
+            completedLevelCount = 0;
+            itemsRemainingInRound = 10;
+            levelTimeElapsed = 0.0;
+
+            document.getElementById('hud-level').textContent = currentLevel;
+            document.getElementById('hud-progress').textContent = `0 / 10`;
+            document.getElementById('hud-stack-time').textContent = "0.0s";
+
+            switchView('view-arena');
+            announceToScreenReader(`Level ${currentLevel} simulator active.`);
+
+            startLevelTimer();
+            serveNextProblem();
+        }
+
+        function serveNextProblem() {
+            if (itemsRemainingInRound <= 0) {
+                concludeLevel();
+                return;
+            }
+
+            activeMathProblem = generateProceduralProblem(currentLevel);
+            roundTimeElapsed = 0.0;
+            document.getElementById('hud-round-time').textContent = "0.0s";
+
+            document.getElementById('target-instruction-label').textContent = activeMathProblem.label;
+            document.getElementById('current-target-word').textContent = activeMathProblem.expression;
+
+            const choices = [];
+            choices.push({ text: activeMathProblem.answer, isCorrect: true });
+            activeMathProblem.alternatives.forEach(alt => {
+                choices.push({ text: alt, isCorrect: false });
+            });
+
+            shuffleFisherYates(choices);
+
+            const optionsBox = document.getElementById('options-box');
+            optionsBox.innerHTML = '';
+
+            choices.forEach((choice, index) => {
+                const uniqueId = `opt-${index}`;
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.setAttribute('for', uniqueId);
+
+                label.innerHTML = `
+                    <input type="radio" name="math-choice" id="${uniqueId}" value="${choice.text}" data-correct="${choice.isCorrect}">
+                    <span>${choice.text}</span>
+                `;
+                optionsBox.appendChild(label);
+            });
+
+            startRoundTimer();
+            announceToScreenReader(`Equation is ${activeMathProblem.expression}. Select the true valuation payload.`);
+        }
+
+        function evaluateSubmission(event) {
+            event.preventDefault();
+            stopRoundTimer();
+
+            const selected = document.querySelector('input[name="math-choice"]:checked');
+            if (!selected) {
+                alert("Select an output variable before computing execution vector.");
+                startRoundTimer();
+                return;
+            }
+
+            const isCorrect = selected.getAttribute('data-correct') === 'true';
+            const feedbackPanel = document.getElementById('feedback-panel');
+            const fTitle = document.getElementById('feedback-msg-title');
+            const fDesc = document.getElementById('feedback-msg-desc');
+
+            feedbackPanel.setAttribute('aria-hidden', 'false');
+
+            if (isCorrect) {
+                completedLevelCount++;
+                itemsRemainingInRound--;
+                document.getElementById('hud-progress').textContent = `${completedLevelCount} / 10`;
+
+                fTitle.textContent = "SYNTAX VALID!";
+                fDesc.textContent = `Matrix resolved in ${roundTimeElapsed.toFixed(1)}s.`;
+                feedbackPanel.className = "feedback-overlay flash-correct";
+
+                announceToScreenReader("Correct data configuration logic.");
+
+                setTimeout(() => {
+                    feedbackPanel.className = "feedback-overlay";
+                    feedbackPanel.setAttribute('aria-hidden', 'true');
+                    serveNextProblem();
+                }, 1000);
+
+            } else {
+                fTitle.textContent = "CORE BREACH!";
+                fDesc.textContent = `Error value tracked. Re-allocating computational structures.`;
+                feedbackPanel.className = "feedback-overlay flash-incorrect";
+
+                announceToScreenReader(`Incorrect execution path. Restructuring calculations.`);
+
+                setTimeout(() => {
+                    feedbackPanel.className = "feedback-overlay";
+                    feedbackPanel.setAttribute('aria-hidden', 'true');
+                    serveNextProblem();
+                }, 1800);
+            }
+        }
+
+        function abandonShip() {
+            stopRoundTimer();
+            stopLevelTimer();
+
+            completedLevelCount = 0;
+            itemsRemainingInRound = 10;
+
+            document.getElementById('hud-level').textContent = "1";
+            document.getElementById('hud-progress').textContent = "0 / 10";
+            document.getElementById('hud-round-time').textContent = "0.0s";
+            document.getElementById('hud-stack-time').textContent = "0.0s";
+
+            buildLevelSelectionInterface();
+            switchView('view-level-select');
+            announceToScreenReader("System termination executed. Safe return to command console.");
+        }
+
+        function concludeLevel() {
+            stopLevelTimer();
+
+            const nextLevelCandidate = currentLevel + 1;
+            if (nextLevelCandidate <= 12 && nextLevelCandidate > getHighestUnlockedLevel()) {
+                setHighestUnlockedLevel(nextLevelCandidate);
+            }
+
+            switchView('view-registry');
+            announceToScreenReader(`Level calculations synchronized completely. Final tracking timeline at ${levelTimeElapsed.toFixed(1)} seconds.`);
+        }
+
+        function commitRegistryScore() {
+            const inputEl = document.getElementById('player-initials');
+            let initials = inputEl.value.trim().toUpperCase();
+
+            if (!initials) initials = "AAA";
+            if (initials.length > 3) initials = initials.substring(0, 3);
+
+            const records = JSON.parse(localStorage.getItem(`math_arcade_lvl_${currentLevel}`)) || [];
+            records.push({ initials: initials, time: parseFloat(levelTimeElapsed.toFixed(1)) });
+            records.sort((a, b) => a.time - b.time);
+
+            if (records.length > 10) records.pop();
+
+            localStorage.setItem(`math_arcade_lvl_${currentLevel}`, JSON.stringify(records));
+
+            inputEl.value = "";
+            renderLeaderboardScreen(currentLevel);
+        }
+
+        function renderLeaderboardScreen(level) {
+            viewedLeaderboardLevel = level;
+            const highestUnlocked = getHighestUnlockedLevel();
+
+            const titleEl = document.getElementById('leaderboard-view-title');
+            titleEl.textContent = `VECTORS LOGGED: LEVEL ${level}`;
+
+            document.getElementById('btn-prev-leaderboard').disabled = (level <= 1);
+            document.getElementById('btn-next-leaderboard').disabled = (level >= highestUnlocked);
+
+            const records = JSON.parse(localStorage.getItem(`math_arcade_lvl_${level}`)) || [];
+            const tbody = document.getElementById('leaderboard-rows');
+            tbody.innerHTML = '';
+
+            records.forEach((row, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><strong>${row.initials}</strong></td>
+                    <td>${row.time.toFixed(1)}s</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            switchView('view-leaderboard');
+        }
+
+        function navigateLeaderboard(direction) {
+            const destinationLevel = viewedLeaderboardLevel + direction;
+            const highestUnlocked = getHighestUnlockedLevel();
+
+            if (destinationLevel >= 1 && destinationLevel <= highestUnlocked) {
+                renderLeaderboardScreen(destinationLevel);
+            }
+        }
+
+        function showGlobalLeaderboards() {
+            const targetScoreViewLevel = getHighestUnlockedLevel();
+            renderLeaderboardScreen(targetScoreViewLevel);
+        }
+
+        function exitToMainMenu() {
+            buildLevelSelectionInterface();
+            switchView('view-level-select');
+            announceToScreenReader("Console reset completed.");
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            seedLeaderboardsIfEmpty();
+            buildLevelSelectionInterface();
+        });
+    </script>
+</body>
+
+</html>
